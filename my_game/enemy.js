@@ -29,7 +29,7 @@ function resetEnemies() {
   special2.type = "hard";
   special2.hp = 2;
   enemies.push(special2);
-  
+
   spawnTimer = 0;
   nextSpawn = 2;
 }
@@ -47,7 +47,7 @@ function spawnEnemies(dt) {
       }
     }
     spawnTimer = 0;
-    nextSpawn = 1 + Math.random() * 2;   // 次は 1〜3 秒のどれか
+    nextSpawn = Math.max(0.5, 1 + Math.random() * 2 - score * 0.05);
   }
 }
  
