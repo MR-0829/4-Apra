@@ -64,6 +64,7 @@ function updateEnemies(dt) {
 function collideWithEnemies(prevBottom) {
   for (const enemy of enemies) {
     if (aabb(player, enemy) && prevBottom <= enemy.y && player.vy > 0) {
+      player.y = enemy.y - player.h;  // ★追加：敵の上に位置を戻す
       if (enemy.type === "hard"){
         enemy.hp -= 1;
         if(enemy.hp <= 0){
