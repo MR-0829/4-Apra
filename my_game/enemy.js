@@ -18,11 +18,18 @@ function resetEnemies() {
   enemies.push(createEnemy(200, 80));
   enemies.push(createEnemy(380, -120));
   enemies.push(createEnemy(540, 60));
+
   const special = createEnemy(300, 80);   // 作る（ほかの敵と同じ）
   special.type = "hard";                // この敵だけが持つ値を足す
   special.hp = 2;
   enemies.push(special);
   // ↑ 授業でくじの敵を足した人は、その行（const special = … から enemies.push(special); まで）もここへ
+  // 2回踏まないと倒せない敵②
+  const special2 = createEnemy(460, -80);
+  special2.type = "hard";
+  special2.hp = 2;
+  enemies.push(special2);
+  
   spawnTimer = 0;
   nextSpawn = 2;
 }
