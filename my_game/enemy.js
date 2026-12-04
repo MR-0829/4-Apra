@@ -30,6 +30,16 @@ function resetEnemies() {
   special2.hp = 2;
   enemies.push(special2);
 
+  // らせん移動する敵
+  const spiral = createEnemy(120, 80);
+  spiral.type = "spiral";
+  spiral.cx = 120;
+  spiral.cy = 150;
+  spiral.angle = 0;
+  spiral.radius = 40;
+  spiral.rotateSpeed = 3;
+  enemies.push(spiral);
+
   spawnTimer = 0;
   nextSpawn = 2;
 }
@@ -54,19 +64,33 @@ function spawnEnemies(dt) {
 // ③ 動かす：配列の敵を1体ずつ取り出して、同じ処理をする
 function updateEnemies(dt) {
   for (const enemy of enemies) {
-    enemy.x = enemy.x + enemy.vx * dt;
-    // 端を越えたら、位置を戻して、向きを反対に（５-４の跳ね返り）
-    if (enemy.x < 0) {
-      enemy.x = 0;
-      enemy.vx = -enemy.vx;
-    }
-    if (enemy.x + enemy.w > canvas.width) {
-      enemy.x = canvas.width - enemy.w;
-      enemy.vx = -enemy.vx;
+
+    if (enemy.type === "spiral") {
+      // 中心を移動
+      enemy.cx = enemy.cx + enemy.vx * dt;
+
+      // 角度を増やす
+      enemy.angle = enemy.angle + enemy.rotateSpeed * dt;
+
+      // 敵の位置を計算
+      enemy.x = enemy.cx + Math.cos(enemy.angle) * enemy.radius;
+      enemy.y = enemy.cy + Math.sin(enemy.angle) * enemy.radius;
+
+    } else {
+      // 今までの通常敵の動き
+      enemy.x = enemy.x + enemy.vx * dt;
+
+      if (enemy.x < 0) {
+        enemy.x = 0;
+        enemy.vx = -enemy.vx;
+      }
+      if (enemy.x + enemy.w > canvas.width) {
+        enemy.x = canvas.width - enemy.w;
+        enemy.vx = -enemy.vx;
+      }
     }
   }
 }
-
 // プレイヤーとぶつかったとき：上から落ちてきたときだけ、敵を倒す
 function collideWithEnemies(prevBottom) {
   for (const enemy of enemies) {
