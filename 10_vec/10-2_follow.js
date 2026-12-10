@@ -17,11 +17,11 @@ function update(dt) {
   const dist = Math.hypot(dx, dy);   // 差の長さ ＝ 距離
 
   // 1回に進む長さより近ければ、マウスの所で止める
-  
+  if (dist <= SPEED * dt) {
     dot.x = mouse.x;
     dot.y = mouse.y;
     return;
-  
+  }
   // 向き（長さ1）× 速さ × dt だけ進む
   dot.x = dot.x + dx / dist * SPEED * dt;
   dot.y = dot.y + dy / dist * SPEED * dt;

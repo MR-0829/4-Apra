@@ -18,7 +18,16 @@ function draw() {
   // 中心どうしの距離
   const dist = Math.hypot(ball.x - target.x, ball.y - target.y);
 
-  ctx.fillStyle = "#64748b";
+  // もし 距離が、2つの半径の和より小さければ（重なっていれば）
+  if (dist < ball.r + target.r) {
+    // 色を赤（"#ff6b6b"）にする
+    ctx.fillStyle = "#ff6b6b";
+  // そうでなければ
+  } else {
+    // 色を灰色（"#64748b"）にする
+    ctx.fillStyle = "#64748b";
+  }
+  
   ctx.beginPath();
   ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
   ctx.fill();
