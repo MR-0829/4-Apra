@@ -52,11 +52,15 @@ document.addEventListener("keyup", (e) => {
 
 // 床とぶつかったら、位置を戻して、速さを決める
 function collideWithFloor() {
+  const wasGrounded = player.isGrounded;   // ← この行を関数の最初に足す
   if (player.y + player.h > floor.y) {
     player.y = floor.y - player.h;
     player.vy = 0;
     player.isGrounded = true;
     player.jumpsLeft = MAX_JUMPS;
+    if (!wasGrounded) {                    // ← ここから追加
+      triggerSquash();                     // ← 着地したときだけ伸び縮み
+    }                                      // ← ここまで追加
   } else {
     player.isGrounded = false;
   }
@@ -80,10 +84,10 @@ function decideState() {
 function updatePlayer(dt) {
   // 横の速さをキーで決める → 速さが位置を変える（５-４と同じ形）
   player.vx = 0;
-  if (keys["ArrowRight"]) {
+  if (keys["KeyD"]) {
     player.vx = MOVE_SPEED;
   }
-  if (keys["ArrowLeft"]) {
+  if (keys["KeyA"]) {
     player.vx = -MOVE_SPEED;
   }
   player.x = player.x + player.vx * dt;
@@ -98,6 +102,7 @@ function updatePlayer(dt) {
   player.vy = player.vy + g * dt;
   player.y = player.y + player.vy * dt;
   collideWithFloor();
+  updateSquash(dt);   // ← 追加
   // 動かし終わったら、今の状態を決める。状態が変わったら、コマを最初に戻す
   const newState = decideState();
   if (newState !== player.state) {
@@ -130,11 +135,17 @@ function drawPlayer() {
   // 画像から1コマを切り出して描く（今は「走る」の段だけ）
   const sx = player.frameIndex * FRAME_SIZE;   // 切り出す左上の x：何コマ目か
   const sy = ANIMS[player.state].row * FRAME_SIZE;
+
+  const { scaleX, scaleY } = getSquashScale();   // ← ここから追加
+  const drawW = player.w * scaleX;
+  const drawH = player.h * scaleY;
+  const bottomCenterX = player.x + player.w / 2;
+  const bottomY = player.y + player.h;           // ← ここまで追加
   
   ctx.save();                                                       // 道具の今の状態を覚えておく
-  ctx.translate(player.x + player.w / 2, player.y + player.h / 2);  // 原点をキャラの中心へ移す
+  ctx.translate(bottomCenterX, bottomY);                            // ← 変更（原点を足もとの真ん中へ）
   ctx.scale(player.facing, 1);                                      // 左向き（-1）なら、左右を反対にする
-  ctx.drawImage(playerImg, sx, sy, FRAME_SIZE, FRAME_SIZE, -player.w / 2, -player.h / 2, player.w, player.h);
+  ctx.drawImage(playerImg, sx, sy, FRAME_SIZE, FRAME_SIZE, -drawW / 2, -drawH, drawW, drawH); // ← 変更（-drawH から drawH ぶん描く）
   ctx.restore();                                                    // 道具の状態を元に戻す
 
   ctx.globalAlpha = 1;       // 半透明を元に戻す

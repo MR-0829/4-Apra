@@ -1,6 +1,6 @@
 // 敵：作る・入れる・動かす・描く（足すものの形）
 
-const MAX_ENEMIES = 6;   // 敵は、同時にこの数まで
+const MAX_ENEMIES = 4;   // 敵は、同時にこの数まで
  
 // ① 作る：敵を1体作って返す関数（呼ぶたびに、新しい敵が1体できる）
 function createEnemy(x, vx) {
@@ -106,6 +106,7 @@ function collideWithEnemies(prevBottom) {
       }
       player.vy = -JUMP_SPEED / 2;    // 踏んだら、少し跳ねる
       score = score + 1;              // 点数を足す（★ main.js の score を書き換える）
+      triggerSquash();                // ← 追加（敵を踏んだとき）
     } else if (aabb(player, enemy) && player.hitTimer <= 0) {
       player.hp = player.hp - 1;      // 横から当たった：HP を減らす（★ player.js の値を書き換える）
       player.hitTimer = HIT_TIME;     // しばらく当たらない

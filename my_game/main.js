@@ -11,6 +11,7 @@ function resetGame() {
   resetBars();               // ９-５
   resetBullets();            // １０-５
   resetChasers();            // １０-６
+  resetSquash();             // ← 追加（リセット時にタイマーを戻す）
   score = 0;
 }
  

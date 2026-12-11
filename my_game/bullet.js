@@ -16,6 +16,10 @@ function createBullet(cx, cy, angle) {
     h: BULLET_SIZE,
     vx: Math.cos(angle) * BULLET_SPEED,   // 向き（長さ1）× 速さ
     vy: Math.sin(angle) * BULLET_SPEED,
+    angle: angle,
+    time: 0,
+    startX: cx,
+    startY: cy,
     alive: true
   };
 }
@@ -56,8 +60,13 @@ function updateBullets(dt) {
     shootTimer = shootTimer - dt;
   }
   for (const b of bullets) {
-    b.x = b.x + b.vx * dt;
-    b.y = b.y + b.vy * dt;
+    b.time += dt;
+
+    const wave = Math.sin(b.time * 8) * 30;
+
+    b.x = b.startX + b.vx * b.time - Math.sin(b.angle) * wave;
+    b.y = b.startY + b.vy * b.time + Math.cos(b.angle) * wave;
+    
     if (b.x < -20 || b.x > canvas.width + 20 || b.y < -20 || b.y > canvas.height + 20) {
       b.alive = false;   // 画面の外
     }
